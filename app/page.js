@@ -57,7 +57,16 @@ export default function Home() {
       )
 
       const data = await response.json()
-      setResult(data.prediction || data.error || "No prediction received.")
+
+      // Map encoded prediction to disease labels
+      const diseaseMap = {
+        0: "Insomnia",
+        1: "None",
+        2: "Sleep Apnea"
+      }
+
+      const predictionLabel = diseaseMap[data.prediction] || data.prediction
+      setResult(predictionLabel || data.error || "No prediction received.")
     } catch (err) {
       setError("⚠️ Failed to connect to backend.")
       console.log(err)
@@ -66,155 +75,216 @@ export default function Home() {
     }
   }
 
+  const backgroundStyle = `
+    .animated-bg {
+      background: linear-gradient(-45deg, #7c3aed, #1e40af, #3730a3, #581c87);
+      background-size: 400% 400%;
+      animation: moveBackground 15s ease infinite;
+    }
+    @keyframes moveBackground {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+  `
+
   return (
-    <div className="min-h-screen bg-gray-100 flex justify-center items-center p-6">
-      <div className="bg-white shadow-lg rounded-2xl p-8 w-full max-w-3xl">
-        <h1 className="text-3xl font-bold text-center text-indigo-600 mb-2">
-          🛌 Sleep Health Predictor
-        </h1>
-        <p className="text-gray-500 text-center mb-6">
-          Enter your details to predict your sleep health using the Random Forest Model.
-        </p>
+    <>
+      <style dangerouslySetInnerHTML={{ __html: backgroundStyle }} />
+      <div className="min-h-screen animated-bg flex justify-center items-center p-6">
+      <div className="bg-white/10 backdrop-blur-lg shadow-2xl rounded-3xl p-8 w-full max-w-4xl border border-white/20">
+        <div className="text-center mb-8">
+          <div className="text-6xl mb-4">🌙</div>
+          <h1 className="text-4xl font-bold text-white mb-2">
+            Sleep Health Predictor
+          </h1>
+          <p className="text-gray-300 text-lg">
+            Discover your sleep health insights with our AI-powered model
+          </p>
+        </div>
 
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Gender */}
-          <div className="flex flex-col">
-            <label className="font-medium text-gray-900 mb-1">Gender</label>
-            <select
-              name="gender"
-              value={form.gender}
-              onChange={handleChange}
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-            >
-              <option value="Female">Female</option>
-              <option value="Male">Male</option>
-              <option value="Other">Other</option>
-            </select>
+        <form onSubmit={handleSubmit} className="space-y-8">
+          {/* Personal Information */}
+          <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
+            <h2 className="text-xl font-semibold text-white mb-4 flex items-center">
+              👤 Personal Information
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex flex-col">
+                <label className="font-medium text-gray-200 mb-2">Gender</label>
+                <select
+                  name="gender"
+                  value={form.gender}
+                  onChange={handleChange}
+                  className="bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-purple-400 focus:outline-none"
+                >
+                  <option value="Female" className="text-black">Female</option>
+                  <option value="Male" className="text-black">Male</option>
+                  <option value="Other" className="text-black">Other</option>
+                </select>
+              </div>
+              <div className="flex flex-col">
+                <label className="font-medium text-gray-200 mb-2">Age</label>
+                <input
+                  type="number"
+                  name="age"
+                  value={form.age}
+                  onChange={handleChange}
+                  placeholder="Enter your age"
+                  className="bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-purple-400 focus:outline-none"
+                />
+              </div>
+            </div>
           </div>
 
-          {/* Age */}
-          <div className="flex flex-col">
-            <label className="font-medium text-gray-900 mb-1">Age</label>
-            <input
-              type="number"
-              name="age"
-              value={form.age}
-              onChange={handleChange}
-              placeholder="Enter Age"
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-            />
+          {/* Sleep Metrics */}
+          <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
+            <h2 className="text-xl font-semibold text-white mb-4 flex items-center">
+              🛌 Sleep Metrics
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex flex-col">
+                <label className="font-medium text-gray-200 mb-2">Sleep Duration (hours)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  name="sleepDuration"
+                  value={form.sleepDuration}
+                  onChange={handleChange}
+                  placeholder="e.g., 7.5"
+                  className="bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-purple-400 focus:outline-none"
+                />
+              </div>
+              <div className="flex flex-col">
+                <label className="font-medium text-gray-200 mb-2">Quality of Sleep (1-10)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="1"
+                  max="10"
+                  name="qualityOfSleep"
+                  value={form.qualityOfSleep}
+                  onChange={handleChange}
+                  placeholder="Rate 1-10"
+                  className="bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-purple-400 focus:outline-none"
+                />
+              </div>
+            </div>
           </div>
 
-          {/* Sleep Duration */}
-          <div className="flex flex-col">
-            <label className="font-medium text-gray-900 mb-1">Sleep Duration (hours)</label>
-            <input
-              type="number"
-              step="0.01"
-              name="sleepDuration"
-              value={form.sleepDuration}
-              onChange={handleChange}
-              placeholder="Enter Sleep Duration"
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-            />
+          {/* Lifestyle Factors */}
+          <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
+            <h2 className="text-xl font-semibold text-white mb-4 flex items-center">
+              ☕ Lifestyle Factors
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex flex-col">
+                <label className="font-medium text-gray-200 mb-2">Caffeine Intake (mg)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  name="caffeineIntakeMg"
+                  value={form.caffeineIntakeMg}
+                  onChange={handleChange}
+                  placeholder="e.g., 50"
+                  className="bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-purple-400 focus:outline-none"
+                />
+              </div>
+              <div className="flex flex-col">
+                <label className="font-medium text-gray-200 mb-2">Stress Level (1-10)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="1"
+                  max="10"
+                  name="stressLevel"
+                  value={form.stressLevel}
+                  onChange={handleChange}
+                  placeholder="Rate 1-10"
+                  className="bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-purple-400 focus:outline-none"
+                />
+              </div>
+            </div>
           </div>
 
-          {/* Quality of Sleep */}
-          <div className="flex flex-col">
-            <label className="font-medium text-gray-900 mb-1">Quality of Sleep (1-10)</label>
-            <input
-              type="number"
-              step="0.1"
-              name="qualityOfSleep"
-              value={form.qualityOfSleep}
-              onChange={handleChange}
-              placeholder="Enter Quality of Sleep"
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-            />
+          {/* Health Metrics */}
+          <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
+            <h2 className="text-xl font-semibold text-white mb-4 flex items-center">
+              ❤️ Health Metrics
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex flex-col">
+                <label className="font-medium text-gray-200 mb-2">Blood Pressure (Systolic/Diastolic)</label>
+                <input
+                  type="text"
+                  name="bloodPressure"
+                  value={form.bloodPressure}
+                  onChange={handleChange}
+                  placeholder="e.g., 120/80"
+                  className="bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-purple-400 focus:outline-none"
+                />
+              </div>
+              <div className="flex flex-col">
+                <label className="font-medium text-gray-200 mb-2">Heart Rate (bpm)</label>
+                <input
+                  type="number"
+                  name="heartRate"
+                  value={form.heartRate}
+                  onChange={handleChange}
+                  placeholder="e.g., 70"
+                  className="bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-purple-400 focus:outline-none"
+                />
+              </div>
+            </div>
           </div>
 
-          {/* Caffeine Intake */}
-          <div className="flex flex-col">
-            <label className="font-medium text-gray-900 mb-1">Caffeine Intake (mg)</label>
-            <input
-              type="number"
-              step="0.1"
-              name="caffeineIntakeMg"
-              value={form.caffeineIntakeMg}
-              onChange={handleChange}
-              placeholder="Enter Caffeine Intake"
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          {/* Stress Level */}
-          <div className="flex flex-col">
-            <label className="font-medium text-gray-900 mb-1">Stress Level (1-10)</label>
-            <input
-              type="number"
-              step="0.1"
-              name="stressLevel"
-              value={form.stressLevel}
-              onChange={handleChange}
-              placeholder="Enter Stress Level"
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          {/* Blood Pressure */}
-          <div className="flex flex-col">
-            <label className="font-medium text-gray-900 mb-1">Blood Pressure (Systolic/Diastolic)</label>
-            <input
-              type="text"
-              name="bloodPressure"
-              value={form.bloodPressure}
-              onChange={handleChange}
-              placeholder="117/87"
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          {/* Heart Rate */}
-          <div className="flex flex-col">
-            <label className="font-medium text-gray-900 mb-1">Heart Rate</label>
-            <input
-              type="number"
-              name="heartRate"
-              value={form.heartRate}
-              onChange={handleChange}
-              placeholder="Enter Heart Rate"
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <div className="col-span-2 mt-6 flex justify-center">
+          <div className="flex justify-center">
             <button
               type="submit"
               disabled={busy}
-              className={`px-6 py-2 rounded-lg text-white font-semibold ${
-                busy ? "bg-indigo-300 cursor-not-allowed" : "bg-indigo-600 hover:bg-indigo-700"
+              className={`px-8 py-4 rounded-xl text-white font-semibold text-lg transition-all duration-300 ${
+                busy
+                  ? "bg-purple-400 cursor-not-allowed opacity-50"
+                  : "bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 shadow-lg hover:shadow-xl transform hover:scale-105"
               }`}
             >
-              {busy ? "Predicting…" : "Predict"}
+              {busy ? "🔮 Analyzing..." : "✨ Get Prediction"}
             </button>
           </div>
         </form>
 
-        {busy && <div className="mt-6 text-center text-gray-500 animate-pulse">Processing your data...</div>}
+        {busy && (
+          <div className="mt-8 text-center">
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+            <p className="text-gray-300 mt-2">Processing your sleep data...</p>
+          </div>
+        )}
 
         {error && (
-          <div className="mt-6 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg">
-            {error}
+          <div className="mt-8 bg-red-500/20 border border-red-500/50 text-red-200 px-6 py-4 rounded-xl">
+            <div className="flex items-center">
+              <span className="text-2xl mr-3">⚠️</span>
+              <div>
+                <h3 className="font-semibold">Connection Error</h3>
+                <p>{error}</p>
+              </div>
+            </div>
           </div>
         )}
 
         {result && !busy && !error && (
-          <div className="mt-6 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg">
-            <h2 className="font-semibold text-lg">Prediction Result:</h2>
-            <p className="mt-1 text-gray-800">{result}</p>
+          <div className="mt-8 bg-green-500/20 border border-green-500/50 text-green-200 px-6 py-4 rounded-xl">
+            <div className="flex items-center">
+              <span className="text-2xl mr-3">🌟</span>
+              <div>
+                <h3 className="font-semibold text-lg">Your Sleep Health Prediction</h3>
+                <p className="mt-2 text-white">{result}</p>
+              </div>
+            </div>
           </div>
         )}
       </div>
     </div>
+    </>
   )
 }
